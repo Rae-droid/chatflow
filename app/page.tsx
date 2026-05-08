@@ -15,6 +15,7 @@ type Step = 'phone' | 'verify';
 
 export default function Home() {
   const router = useRouter();
+  const [showAuth, setShowAuth] = useState(false);
   const [step, setStep] = useState<Step>('phone');
   const [phone, setPhone] = useState('');
   const [countryCode, setCountryCode] = useState('US');
@@ -25,21 +26,13 @@ export default function Home() {
   const [verificationCode, setVerificationCode] = useState('');
 
   const currentCountry = COUNTRY_CODES.find((c) => c.code === countryCode);
-  const fullPhoneNumber = `${currentCountry?.dial}${phone.replace(/\D/g, '')}`;
 
   useEffect(() => {
-    const html = document.documentElement;
-    const body = document.body;
-    const originalHtmlOverflow = html.style.overflow;
-    const originalBodyOverflow = body.style.overflow;
+    const timer = setTimeout(() => {
+      setShowAuth(true);
+    }, 3000);
 
-    html.style.overflow = 'hidden';
-    body.style.overflow = 'hidden';
-
-    return () => {
-      html.style.overflow = originalHtmlOverflow;
-      body.style.overflow = originalBodyOverflow;
-    };
+    return () => clearTimeout(timer);
   }, []);
 
   const generateOTP = () => {
@@ -100,8 +93,27 @@ export default function Home() {
   };
 
   return (
-    <main className="flex h-screen overflow-hidden box-border flex-col items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6">
-      <div className="w-full max-w-sm animate-fadeIn">
+    <main className="relative flex h-screen overflow-hidden box-border flex-col items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6">
+      {!showAuth && (
+        <div className="flex flex-col items-center justify-center gap-6 animate-fadeIn">
+          <div className="relative h-24 w-24 sm:h-28 sm:w-28">
+            <Image
+              src="/clogo.png"
+              alt="AF Logo"
+              fill
+              className="object-contain"
+              priority
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-slate-400 opacity-100 animate-[pulse_2.5s_ease-in-out_infinite]"></span>
+            <span className="h-2 w-2 rounded-full bg-slate-400 opacity-100 animate-[pulse_2.5s_ease-in-out_infinite] delay-300"></span>
+            <span className="h-2 w-2 rounded-full bg-slate-400 opacity-100 animate-[pulse_2.5s_ease-in-out_infinite] delay-600"></span>
+          </div>
+        </div>
+      )}
+      {showAuth && (
+        <div className="w-full max-w-sm animate-fadeIn">
           {step === 'phone' ? (
             // Phone Input Step
             <div className="rounded-xl bg-white p-6 sm:p-8 shadow-lg">
@@ -116,10 +128,10 @@ export default function Home() {
                       className="object-contain"
                     />
                   </div>
-                  <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Connect</h1>
+                  {/* <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Connect</h1>
                   <p className="text-xs sm:text-sm text-slate-600 text-center">
                     Secure your account with a one-time password
-                  </p>
+                  </p> */}
                 </div>
 
                 {/* Phone Input Form */}
@@ -228,6 +240,7 @@ export default function Home() {
             </div>
           )}
         </div>
+      )}
 
       {/* OTP Display Dialog */}
       <OtpDisplayDialog
